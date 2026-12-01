@@ -192,14 +192,9 @@
 
   <div class="divider"></div>
   <div class="panel-title"><span>Lighting &amp; Realism</span></div>
-  <div class="toggles-grid" style="grid-template-columns: 1fr 1fr 1fr;">
-    <button class="btn active" data-light="midday">Soft Day</button>
-    <button class="btn" data-light="golden">Golden</button>
+  <div class="toggles-grid" style="grid-template-columns: 1fr 1fr;">
+    <button class="btn active" data-light="golden">Morning</button>
     <button class="btn" data-light="evening">Evening</button>
-  </div>
-  <div class="slider-row">
-    <label><span>Sun Rotation</span><span id="sun-deg-val">230°</span></label>
-    <input type="range" id="sun-slider" min="20" max="340" value="230" />
   </div>
 
   <div class="divider"></div>
@@ -1562,7 +1557,7 @@ sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.032;
 sunLight.target.position.set(4.6, 0.2, -5.2);
 scene.add(sunLight, sunLight.target);
 
-let lightMode = 'midday', sunAzimuth = 230, ledEnabled = false;
+let lightMode = 'golden', sunAzimuth = 230, ledEnabled = false;
 
 function updateSunAndMood() {
   const rad = THREE.MathUtils.degToRad(sunAzimuth);
@@ -1697,11 +1692,6 @@ document.querySelectorAll('[data-light]').forEach(btn => {
     lightMode = btn.dataset.light;
     updateSunAndMood();
   });
-});
-document.getElementById('sun-slider').addEventListener('input', e => {
-  sunAzimuth = Number(e.target.value);
-  document.getElementById('sun-deg-val').textContent = sunAzimuth + '°';
-  updateSunAndMood();
 });
 
 const btnFurn = document.getElementById('btn-furniture');
