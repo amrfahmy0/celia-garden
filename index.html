@@ -201,7 +201,7 @@
   <div class="toggles-grid">
     <button class="btn active" id="btn-furniture">Lounge Furniture</button>
     <button class="btn active" id="btn-umbrella">Hanging Umbrella</button>
-    <button class="btn" id="btn-sports">Sports Corner</button>
+    <button class="btn active" id="btn-sports">Sports Corner</button>
     <button class="btn" id="btn-dims">3D Dimensions</button>
     <button class="btn" id="btn-door">Open Iron Gate</button>
     <button class="btn" id="btn-led">Stair Step LEDs</button>
@@ -1813,7 +1813,7 @@ const initParams = new URLSearchParams(window.location.search);
 const initShow = initParams.get('preview') === '1';
 zones.staging.visible = true;
 zones.umbrella.visible = true;
-zones.sports.visible = initShow;
+zones.sports.visible = true;
 
 const sconceLights = [];
 [[2.02, 2.85, -0.15], [6.67, 2.40, -1.10], [0.15, 1.45, -7.2]].forEach(([x, y, z]) => {
@@ -1989,7 +1989,6 @@ btnUmbrella.addEventListener('click', () => {
   btnUmbrella.classList.toggle('active', zones.umbrella.visible);
 });
 const btnSports = document.getElementById('btn-sports');
-if (initShow) btnSports.classList.add('active');
 btnSports.addEventListener('click', () => {
   zones.sports.visible = !zones.sports.visible;
   btnSports.classList.toggle('active', zones.sports.visible);
