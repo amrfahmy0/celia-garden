@@ -1490,7 +1490,6 @@ zones.context.add(treeCrown);
 const matTeak = new THREE.MeshStandardMaterial({ color: '#9c734b', roughness: 0.65 });
 const matLinen = new THREE.MeshStandardMaterial({ color: '#ece6db', roughness: 0.90 });
 const matPillow = new THREE.MeshStandardMaterial({ color: '#8f9a82', roughness: 0.85 });
-const matPot = new THREE.MeshStandardMaterial({ color: '#45423e', roughness: 0.72 });
 
 // Small 2-seater outdoor sofa (1.58 x 0.78 m) on Pattern 1 terrace facing garden
 function buildOutdoorSofa() {
@@ -1557,21 +1556,6 @@ const tPed = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.32, 20), ma
 tPed.position.y = 0.16; tPed.castShadow = true;
 table.add(tTop, tPed); table.position.set(4.48, 0.30, -2.25);
 zones.staging.add(table);
-
-const potGroup = new THREE.Group();
-const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.44, 20), matPot);
-pot.position.y = 0.22; pot.castShadow = pot.receiveShadow = true;
-potGroup.add(pot); potGroup.position.set(0.42, 0.30, -2.45);
-zones.staging.add(potGroup);
-const potStem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.95, 8), stemMat);
-potStem.position.set(0, 0.72, 0); potStem.castShadow = true; potGroup.add(potStem);
-for (let i = 0; i < 12; i++) {
-  const c = new THREE.Mesh(cardGeo, matLeafOlive);
-  c.position.set((plantRng()-0.5)*0.16, 0.95 + plantRng()*0.25, (plantRng()-0.5)*0.16);
-  c.rotation.set((plantRng()-0.5)*0.5, plantRng()*Math.PI, (plantRng()-0.5)*0.4);
-  c.scale.set(0.75, 0.75, 0.75);
-  c.castShadow = true; potGroup.add(c);
-}
 
 // IKEA SEGLARÖ / IGGÖN Hanging Cantilever Parasol (330 x 240 cm, H = 260 cm, Anthracite Dark Grey)
 function buildSeglaroParasol() {
