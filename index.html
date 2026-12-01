@@ -261,7 +261,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.065;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.minDistance = 1.8;
-controls.maxDistance = 36;
+controls.maxDistance = 45;
 controls.target.set(4.1, 1.5, -1.6);
 
 // ---------------------------------------------------------------------------
@@ -1349,12 +1349,35 @@ const PARA_Y = FACADE_TOP_H + 0.22;
   r.position.set((xA + xB)/2, PARA_Y + 0.02, 0.12);
   zones.walls.add(r);
 });
-// Subtle terracotta clay pitched roof behind parapet (visible at top of wagha .jpeg!)
+// Full Solid Building Block Massing (extends 10.5m deep south so house is a true 3D volume, not a thin wall!)
+const BLDG_BACK_Z = 10.5;
+// Right wing side blocks flanking balcony interior room (z = 0.30 .. 1.50) + ceiling block above room
+addWallBox(-0.24, 0.30, 0.85, 1.50, 0, FACADE_TOP_H + 0.22, matGriffiato, false);
+addWallBox(3.19, 0.30, 4.15, 1.50, 0, FACADE_TOP_H + 0.22, matGriffiato, false);
+addWallBox(0.85, 0.30, 3.19, 1.50, 2.75, FACADE_TOP_H + 0.22 - 2.75, matGriffiato, false);
+// Left wing solid mass behind facade wall (z = -0.75 .. 1.50)
+addWallBox(4.03, -0.75, 9.48, 1.50, 0, FACADE_TOP_H + 0.22, matGriffiato, false);
+// Full unified rear building block (x = -0.24 .. 9.48, z = 1.50 .. 10.5)
+addWallBox(-0.24, 1.50, 9.48, BLDG_BACK_Z, 0, FACADE_TOP_H + 0.22, matGriffiato, false);
+
+// Side & Rear Roof Cornice + Flat Roof Deck + Rear/Side Parapet Walls
+addWallBox(-0.28, -0.08, -0.05, BLDG_BACK_Z + 0.08, FACADE_TOP_H, 0.22, matTrimStucco, false);
+addWallBox(9.30, -1.08, 9.52, BLDG_BACK_Z + 0.08, FACADE_TOP_H, 0.22, matTrimStucco, false);
+addWallBox(-0.28, BLDG_BACK_Z - 0.12, 9.52, BLDG_BACK_Z + 0.08, FACADE_TOP_H, 0.22, matTrimStucco, false);
+// Roof floor slab inside parapet (both wings)
+addWallBox(-0.10, 0.0, 9.35, BLDG_BACK_Z - 0.15, FACADE_TOP_H + 0.02, 0.18, matCoping, false);
+addWallBox(4.10, -0.90, 9.35, 0.05, FACADE_TOP_H + 0.02, 0.18, matCoping, false);
+// Side & Rear rooftop parapet walls
+addWallBox(-0.24, 0.26, 0.0, BLDG_BACK_Z, PARA_Y, 0.72, matGriffiato, true);
+addWallBox(9.24, -0.70, 9.48, BLDG_BACK_Z, PARA_Y, 0.72, matGriffiato, true);
+addWallBox(-0.24, BLDG_BACK_Z - 0.24, 9.48, BLDG_BACK_Z, PARA_Y, 0.72, matGriffiato, true);
+
+// Pitched Terracotta Clay Roof Volumes on Top of Building Block (matching wagha .jpeg)
 const clayRoofMat = new THREE.MeshStandardMaterial({ color: '#9c6c52', roughness: 0.78 });
-const clayRoof1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.45, 2.2), clayRoofMat);
-clayRoof1.position.set(6.75, PARA_Y + 0.35, 0.6); clayRoof1.rotation.x = 0.28;
-const clayRoof2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.45, 2.2), clayRoofMat);
-clayRoof2.position.set(2.05, PARA_Y + 0.35, 1.4); clayRoof2.rotation.x = 0.28;
+const clayRoof1 = new THREE.Mesh(new THREE.BoxGeometry(5.35, 0.40, 3.6), clayRoofMat);
+clayRoof1.position.set(6.75, PARA_Y + 0.55, 1.0); clayRoof1.rotation.x = 0.24;
+const clayRoof2 = new THREE.Mesh(new THREE.BoxGeometry(4.15, 0.40, 3.4), clayRoofMat);
+clayRoof2.position.set(2.05, PARA_Y + 0.55, 1.8); clayRoof2.rotation.x = 0.24;
 zones.walls.add(clayRoof1, clayRoof2);
 
 // 2.30 m Balcony Sliding Glass Door (Ground Floor, x = 0.87 .. 3.17, y = 0.30 .. 2.65)
@@ -1391,9 +1414,11 @@ const doorSpot = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.14, 0.08), matBron
 doorSpot.position.set(2.02, 2.95, -0.02);
 zones.walls.add(doorSpot);
 
-// Neighboring Villa Wings on Left & Right
-addWallBox(-6.5, -0.35, -0.24, 0.30, 0, FACADE_TOP_H, matGriffiato, false, zones.context);
-addWallBox(9.48, -0.955, 15.8, -0.75, 0, FACADE_TOP_H, matGriffiato, false, zones.context);
+// Attached Neighboring Villa Blocks on Left & Right (solid 3D volumes, not thin walls)
+addWallBox(-7.2, -0.35, -0.24, BLDG_BACK_Z, 0, FACADE_TOP_H + 0.22, matGriffiato, false, zones.context);
+addWallBox(-7.2, -0.45, -0.24, -0.25, FACADE_TOP_H, 0.22, matTrimStucco, false, zones.context);
+addWallBox(9.48, -0.955, 16.4, BLDG_BACK_Z, 0, FACADE_TOP_H + 0.22, matGriffiato, false, zones.context);
+addWallBox(9.48, -1.06, 16.4, -0.85, FACADE_TOP_H, 0.22, matTrimStucco, false, zones.context);
 
 // ---------------------------------------------------------------------------
 // 11. REAL COMPOUND SURROUNDINGS BEHIND NORTH FENCE
@@ -1459,13 +1484,7 @@ for (let i = 0; i < 16; i++) {
 treeCrown.position.set(3.2, 0, -13.6);
 zones.context.add(treeCrown);
 
-const villaMat = new THREE.MeshStandardMaterial({ color: '#e6dccb', roughness: 0.88, envMapIntensity: 0.25 });
-const roofMat = new THREE.MeshStandardMaterial({ color: '#8f6b56', roughness: 0.80, envMapIntensity: 0.2 });
-[[-4, -28, 7, 8.5, 6], [6, -29, 8.5, 9.5, 6.5], [17, -27, 7.5, 8.0, 6]].forEach(([vx, vz, vw, vh, vd]) => {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(vw, vh, vd), villaMat); b.position.set(vx, vh/2, vz);
-  const r = new THREE.Mesh(new THREE.ConeGeometry(vw*0.58, 1.8, 4), roofMat); r.rotation.y = Math.PI/4; r.position.set(vx, vh + 0.9, vz);
-  zones.context.add(b, r);
-});
+// (Open sky & greenery in front of North fence — distant villa buildings removed per user request)
 
 // ---------------------------------------------------------------------------
 // 12. OPTIONAL REALISTIC OUTDOOR LOUNGE STAGING
