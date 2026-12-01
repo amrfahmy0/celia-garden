@@ -204,8 +204,8 @@
 
   <div class="divider"></div>
   <div class="toggles-grid">
-    <button class="btn active" id="btn-furniture">Lounge Staging</button>
-    <button class="btn active" id="btn-dims">3D Dimensions</button>
+    <button class="btn" id="btn-furniture">Lounge Staging</button>
+    <button class="btn" id="btn-dims">3D Dimensions</button>
     <button class="btn" id="btn-door">Open Iron Gate</button>
     <button class="btn" id="btn-led">Stair Step LEDs</button>
   </div>
@@ -1534,6 +1534,8 @@ for (let i = 0; i < 12; i++) {
   c.castShadow = true; potGroup.add(c);
 }
 
+zones.staging.visible = false;
+
 const sconceLights = [];
 [[2.02, 2.85, -0.15], [6.67, 2.40, -1.10], [0.15, 1.45, -7.2]].forEach(([x, y, z]) => {
   const pl = new THREE.PointLight('#ffbd70', 0, 6.5, 1.7);
@@ -1618,7 +1620,7 @@ const dimEls = dimTags.map(t => {
   return { el, vec: new THREE.Vector3(...t.pos) };
 });
 
-let showDims = true;
+let showDims = false;
 function updateLabels() {
   labelsLayer.style.display = showDims ? 'block' : 'none';
   if (!showDims) return;
