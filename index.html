@@ -1327,7 +1327,7 @@ addWindowDesign(3.35, 4.55, 0.88, 1.38, 0.0, { isArched: false, hasHood: true, h
   zones.walls.add(slab, rail);
 });
 
-// ROOFTOP PARAPET (Stucco Piers + Black Circle-Picket Railings + Clay Roof Tiles behind, matching wagha .jpeg!)
+// ROOFTOP PARAPET (Stucco Piers + Black Circle-Picket Railings)
 const PARA_Y = FACADE_TOP_H + 0.22;
 // Left wing rooftop parapet (z = -0.955)
 [4.22, 6.75, 9.28].forEach(px => {
@@ -1369,14 +1369,6 @@ addWallBox(4.10, -0.90, 9.35, 0.05, FACADE_TOP_H + 0.02, 0.18, matCoping, false)
 addWallBox(-0.24, 0.26, 0.0, BLDG_BACK_Z, PARA_Y, 0.72, matGriffiato, true);
 addWallBox(9.24, -0.70, 9.48, BLDG_BACK_Z, PARA_Y, 0.72, matGriffiato, true);
 addWallBox(-0.24, BLDG_BACK_Z - 0.24, 9.48, BLDG_BACK_Z, PARA_Y, 0.72, matGriffiato, true);
-
-// Pitched Terracotta Clay Roof Volumes on Top of Building Block (matching wagha .jpeg)
-const clayRoofMat = new THREE.MeshStandardMaterial({ color: '#9c6c52', roughness: 0.78 });
-const clayRoof1 = new THREE.Mesh(new THREE.BoxGeometry(5.35, 0.40, 3.6), clayRoofMat);
-clayRoof1.position.set(6.75, PARA_Y + 0.55, 1.0); clayRoof1.rotation.x = 0.24;
-const clayRoof2 = new THREE.Mesh(new THREE.BoxGeometry(4.15, 0.40, 3.4), clayRoofMat);
-clayRoof2.position.set(2.05, PARA_Y + 0.55, 1.8); clayRoof2.rotation.x = 0.24;
-zones.walls.add(clayRoof1, clayRoof2);
 
 // 2.30 m Balcony Sliding Glass Door (Ground Floor, x = 0.87 .. 3.17, y = 0.30 .. 2.65)
 const balGroup = new THREE.Group();
