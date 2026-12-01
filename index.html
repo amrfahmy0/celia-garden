@@ -201,9 +201,10 @@
   <div class="toggles-grid">
     <button class="btn" id="btn-furniture">Lounge Furniture</button>
     <button class="btn" id="btn-umbrella">Hanging Umbrella</button>
+    <button class="btn" id="btn-sports">Sports Corner</button>
     <button class="btn" id="btn-dims">3D Dimensions</button>
     <button class="btn" id="btn-door">Open Iron Gate</button>
-    <button class="btn" id="btn-led" style="grid-column: span 2;">Stair Step LEDs</button>
+    <button class="btn" id="btn-led">Stair Step LEDs</button>
   </div>
 </div>
 
@@ -627,7 +628,8 @@ function makeBeveledSlab(ptsXZ, yTop, thickness, bevel = 0.0025, mat, groutInset
 const zones = {
   p1: new THREE.Group(), stairs: new THREE.Group(), p2: new THREE.Group(),
   grass: new THREE.Group(), walkway: new THREE.Group(), planting: new THREE.Group(),
-  walls: new THREE.Group(), staging: new THREE.Group(), umbrella: new THREE.Group(), context: new THREE.Group()
+  walls: new THREE.Group(), staging: new THREE.Group(), umbrella: new THREE.Group(),
+  sports: new THREE.Group(), context: new THREE.Group()
 };
 Object.values(zones).forEach(g => scene.add(g));
 
@@ -1679,10 +1681,155 @@ parasol.position.set(6.02, 0.30, -2.20);
 parasol.rotation.y = 0.0;
 zones.umbrella.add(parasol);
 
+// ---------------------------------------------------------------------------
+// 12B. HOME OUTDOOR SPORTS CORNER (Pattern 2 Marble East Wing + Adjacent Grass)
+// ---------------------------------------------------------------------------
+function buildSportsCorner() {
+  const g = new THREE.Group();
+  const matRubber   = new THREE.MeshStandardMaterial({ color: '#242629', roughness: 0.85, metalness: 0.08 });
+  const matSteel    = new THREE.MeshStandardMaterial({ color: '#2e3238', roughness: 0.38, metalness: 0.78 });
+  const matChrome   = new THREE.MeshStandardMaterial({ color: '#cfd3d8', roughness: 0.22, metalness: 0.92 });
+  const matMatGrey  = new THREE.MeshStandardMaterial({ color: '#32363b', roughness: 0.92, metalness: 0.02 });
+  const matBallA    = new THREE.MeshStandardMaterial({ color: '#2c3035', roughness: 0.76, metalness: 0.05 });
+  const matBallB    = new THREE.MeshStandardMaterial({ color: '#6b4c3b', roughness: 0.78, metalness: 0.04 });
+  const matBallC    = new THREE.MeshStandardMaterial({ color: '#465848', roughness: 0.78, metalness: 0.04 });
+  const matPlyoWood = new THREE.MeshStandardMaterial({ color: '#8f6f4e', roughness: 0.78 });
+
+  // Helper: Hex/Rubber Dumbbell
+  function makeDumbbell(rHead = 0.062, wHead = 0.055, handleLen = 0.13) {
+    const db = new THREE.Group();
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, handleLen + wHead * 2, 12), matChrome);
+    bar.rotation.z = Math.PI / 2; db.add(bar);
+    [-1, 1].forEach(s => {
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(rHead, rHead, wHead, 6), matRubber);
+      h.rotation.z = Math.PI / 2;
+      h.position.x = s * (handleLen / 2 + wHead / 2);
+      h.castShadow = h.receiveShadow = true;
+      db.add(h);
+    });
+    return db;
+  }
+
+  // Helper: Cast-Iron Kettlebell
+  function makeKettlebell(rBody = 0.095, mat = matRubber) {
+    const kb = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(rBody, 18, 14), mat);
+    body.scale.set(1, 0.92, 1); body.position.y = rBody * 0.84;
+    body.castShadow = body.receiveShadow = true;
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(rBody * 0.62, rBody * 0.16, 10, 20, Math.PI * 1.15), mat);
+    handle.position.y = rBody * 1.62; handle.rotation.z = -0.15;
+    handle.castShadow = true;
+    kb.add(body, handle);
+    return kb;
+  }
+
+  // Helper: Weighted Squat / Medicine Ball with stitched seam bands
+  function makeSquatBall(radius = 0.16, mat = matBallA) {
+    const b = new THREE.Group();
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 18), mat);
+    sphere.castShadow = sphere.receiveShadow = true;
+    const seam1 = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.003, 0.004, 6, 32), matRubber);
+    const seam2 = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.003, 0.004, 6, 32), matRubber);
+    seam2.rotation.y = Math.PI / 2;
+    b.add(sphere, seam1, seam2);
+    return b;
+  }
+
+  // 1) Compact 3-Tier Dumbbell Rack on Pattern 2 marble near recessed wall (x=7.55, z=-1.32)
+  const rack = new THREE.Group();
+  [-0.42, 0.42].forEach(rx => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.68, 0.045), matSteel);
+    post.position.set(rx, 0.34, -0.05); post.rotation.x = 0.12; post.castShadow = true;
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.40), matSteel);
+    foot.position.set(rx, 0.015, 0); foot.castShadow = true;
+    rack.add(post, foot);
+  });
+  [0.16, 0.39, 0.62].forEach((ry, tier) => {
+    const tz = 0.07 - tier * 0.055;
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.024, 0.16), matSteel);
+    shelf.position.set(0, ry, tz); shelf.castShadow = true; rack.add(shelf);
+    const rH = 0.068 - tier * 0.010, wH = 0.058 - tier * 0.008;
+    [-0.22, 0.22].forEach(dx => {
+      const db = makeDumbbell(rH, wH, 0.125);
+      db.position.set(dx, ry + rH + 0.012, tz);
+      rack.add(db);
+    });
+  });
+  rack.position.set(7.55, 0.003, -1.32);
+  g.add(rack);
+
+  // 2) Two Kettlebells beside rack on Pattern 2 marble
+  const kb1 = makeKettlebell(0.095, matRubber);
+  kb1.position.set(7.08, 0.003, -1.35);
+  const kb2 = makeKettlebell(0.078, matSteel);
+  kb2.position.set(7.08, 0.003, -1.62); kb2.rotation.y = 0.5;
+  g.add(kb1, kb2);
+
+  // 3) Rubber Exercise / Squat Mat on Pattern 2 marble (x=7.56, z=-2.65)
+  const matMesh = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.014, 1.72), matMatGrey);
+  matMesh.position.set(7.56, 0.010, -2.65);
+  matMesh.receiveShadow = true;
+  g.add(matMesh);
+
+  // Pair of loose dumbbells ready by the mat
+  const looseDb1 = makeDumbbell(0.056, 0.048, 0.12);
+  looseDb1.position.set(7.10, 0.059, -2.42); looseDb1.rotation.y = 0.35;
+  const looseDb2 = makeDumbbell(0.056, 0.048, 0.12);
+  looseDb2.position.set(7.12, 0.059, -2.72); looseDb2.rotation.y = -0.25;
+  g.add(looseDb1, looseDb2);
+
+  // 4) Weighted Squat / Medicine Ball on Pattern 2 marble corner (x=7.62, z=-3.95)
+  const bRingM = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.014, 8, 20), matRubber);
+  bRingM.rotation.x = Math.PI / 2; bRingM.position.set(7.62, 0.014, -3.95);
+  const ballMarble = makeSquatBall(0.16, matBallA);
+  ballMarble.position.set(7.62, 0.168, -3.95);
+  g.add(bRingM, ballMarble);
+
+  // 5) On the small grass strip beside Pattern 2 (x = 8.18 .. 8.58):
+  //    a) Low Push-Up / Calisthenics Parallettes (x=8.38, z=-2.15)
+  [-0.16, 0.16].forEach(ox => {
+    const pBar = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.52, 12), matSteel);
+    top.rotation.x = Math.PI / 2; top.position.y = 0.14; top.castShadow = true;
+    pBar.add(top);
+    [-0.20, 0.20].forEach(oz => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 10), matSteel);
+      leg.position.set(0, 0.07, oz); leg.castShadow = true;
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.035), matRubber);
+      foot.position.set(0, 0.01, oz); pBar.add(leg, foot);
+    });
+    pBar.position.set(8.36 + ox * 0.55, -0.004, -2.15);
+    g.add(pBar);
+  });
+
+  //    b) Two Weighted Squat Balls on the grass strip (x=8.38, z=-3.25 & -3.65)
+  const ballGrass1 = makeSquatBall(0.165, matBallB);
+  ballGrass1.position.set(8.38, 0.155, -3.22);
+  const ballGrass2 = makeSquatBall(0.135, matBallC);
+  ballGrass2.position.set(8.38, 0.125, -3.62);
+  g.add(ballGrass1, ballGrass2);
+
+  //    c) Compact Plyo Squat Box on the small grass corner behind Pattern 2 (x=8.05, z=-5.02)
+  const plyo = new THREE.Group();
+  const boxBody = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.36, 0.44), matPlyoWood);
+  boxBody.position.y = 0.18; boxBody.castShadow = boxBody.receiveShadow = true;
+  const boxTopPad = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.025, 0.45), matMatGrey);
+  boxTopPad.position.y = 0.37; boxTopPad.castShadow = boxTopPad.receiveShadow = true;
+  plyo.add(boxBody, boxTopPad);
+  plyo.position.set(8.02, -0.004, -5.05);
+  plyo.rotation.y = -0.18;
+  g.add(plyo);
+
+  return g;
+}
+
+zones.sports.add(buildSportsCorner());
+
 const initParams = new URLSearchParams(window.location.search);
 const initShow = initParams.get('preview') === '1';
 zones.staging.visible = initShow;
 zones.umbrella.visible = initShow;
+zones.sports.visible = initShow;
 
 const sconceLights = [];
 [[2.02, 2.85, -0.15], [6.67, 2.40, -1.10], [0.15, 1.45, -7.2]].forEach(([x, y, z]) => {
@@ -1858,6 +2005,12 @@ if (initShow) btnUmbrella.classList.add('active');
 btnUmbrella.addEventListener('click', () => {
   zones.umbrella.visible = !zones.umbrella.visible;
   btnUmbrella.classList.toggle('active', zones.umbrella.visible);
+});
+const btnSports = document.getElementById('btn-sports');
+if (initShow) btnSports.classList.add('active');
+btnSports.addEventListener('click', () => {
+  zones.sports.visible = !zones.sports.visible;
+  btnSports.classList.toggle('active', zones.sports.visible);
 });
 const btnDims = document.getElementById('btn-dims');
 btnDims.addEventListener('click', () => {
