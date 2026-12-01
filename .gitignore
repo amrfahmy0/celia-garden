@@ -1,0 +1,5 @@
+*.bak
+*.dwg
+Real site/
+.DS_Store
+Thumbs.db
