@@ -199,10 +199,11 @@
 
   <div class="divider"></div>
   <div class="toggles-grid">
-    <button class="btn" id="btn-furniture">Lounge Staging</button>
+    <button class="btn" id="btn-furniture">Lounge Furniture</button>
+    <button class="btn" id="btn-umbrella">Hanging Umbrella</button>
     <button class="btn" id="btn-dims">3D Dimensions</button>
     <button class="btn" id="btn-door">Open Iron Gate</button>
-    <button class="btn" id="btn-led">Stair Step LEDs</button>
+    <button class="btn" id="btn-led" style="grid-column: span 2;">Stair Step LEDs</button>
   </div>
 </div>
 
@@ -626,7 +627,7 @@ function makeBeveledSlab(ptsXZ, yTop, thickness, bevel = 0.0025, mat, groutInset
 const zones = {
   p1: new THREE.Group(), stairs: new THREE.Group(), p2: new THREE.Group(),
   grass: new THREE.Group(), walkway: new THREE.Group(), planting: new THREE.Group(),
-  walls: new THREE.Group(), staging: new THREE.Group(), context: new THREE.Group()
+  walls: new THREE.Group(), staging: new THREE.Group(), umbrella: new THREE.Group(), context: new THREE.Group()
 };
 Object.values(zones).forEach(g => scene.add(g));
 
@@ -1482,36 +1483,77 @@ zones.context.add(treeCrown);
 // (Open sky & greenery in front of North fence — distant villa buildings removed per user request)
 
 // ---------------------------------------------------------------------------
-// 12. OPTIONAL REALISTIC OUTDOOR LOUNGE STAGING
+// 12. OUTDOOR FURNITURE (SMALL SOFA + ARMCHAIR) & IKEA SEGLARÖ / IGGÖN PARASOL
 // ---------------------------------------------------------------------------
 const matTeak = new THREE.MeshStandardMaterial({ color: '#9c734b', roughness: 0.65 });
-const matLinen = new THREE.MeshStandardMaterial({ color: '#ece6db', roughness: 0.9 });
+const matLinen = new THREE.MeshStandardMaterial({ color: '#ece6db', roughness: 0.90 });
 const matPillow = new THREE.MeshStandardMaterial({ color: '#8f9a82', roughness: 0.85 });
 const matPot = new THREE.MeshStandardMaterial({ color: '#45423e', roughness: 0.72 });
 
-const sofa = new THREE.Group();
-const sBase = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.14, 0.82), matTeak); sBase.position.set(0, 0.22, 0); sBase.castShadow = sBase.receiveShadow = true;
-const sBack = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.46, 0.10), matTeak); sBack.position.set(0, 0.48, -0.36); sBack.castShadow = true;
-const sCush = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.14, 0.72), matLinen); sCush.position.set(0, 0.36, 0.02); sCush.castShadow = sCush.receiveShadow = true;
-const sBackCush = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.36, 0.14), matLinen); sBackCush.position.set(0, 0.56, -0.25); sBackCush.castShadow = true;
-for (const px of [-0.72, 0.72]) {
-  const p = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.30, 0.12), matPillow);
-  p.position.set(px, 0.56, -0.14); p.rotation.x = -0.2; p.castShadow = true; sofa.add(p);
+// Small 2-seater outdoor sofa (1.58 x 0.78 m) on Pattern 1 terrace facing garden
+function buildOutdoorSofa() {
+  const g = new THREE.Group();
+  const w = 1.58, d = 0.76;
+  const sBase = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), matTeak); sBase.position.set(0, 0.22, 0); sBase.castShadow = sBase.receiveShadow = true;
+  const sBack = new THREE.Mesh(new THREE.BoxGeometry(w, 0.44, 0.08), matTeak); sBack.position.set(0, 0.46, -d/2 + 0.04); sBack.castShadow = true;
+  // Side armrests
+  [-w/2 + 0.04, w/2 - 0.04].forEach(ax => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, d - 0.04), matTeak);
+    arm.position.set(ax, 0.39, 0); arm.castShadow = true; g.add(arm);
+  });
+  // Seat & back cushions
+  const sCush = new THREE.Mesh(new THREE.BoxGeometry(w - 0.18, 0.13, d - 0.12), matLinen); sCush.position.set(0, 0.345, 0.03); sCush.castShadow = sCush.receiveShadow = true;
+  const sBackCush = new THREE.Mesh(new THREE.BoxGeometry(w - 0.20, 0.34, 0.13), matLinen); sBackCush.position.set(0, 0.54, -d/2 + 0.14); sBackCush.castShadow = true;
+  [-0.50, 0.50].forEach(px => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.11), matPillow);
+    p.position.set(px, 0.54, -d/2 + 0.23); p.rotation.x = -0.18; p.castShadow = true; g.add(p);
+  });
+  for (const lx of [-w/2 + 0.06, w/2 - 0.06]) for (const lz of [-d/2 + 0.06, d/2 - 0.06]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.16, 0.055), matTeak);
+    leg.position.set(lx, 0.08, lz); leg.castShadow = true; g.add(leg);
+  }
+  g.add(sBase, sBack, sCush, sBackCush);
+  return g;
 }
-for (const lx of [-0.90, 0.90]) for (const lz of [-0.35, 0.35]) {
-  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.06), matTeak);
-  leg.position.set(lx, 0.08, lz); leg.castShadow = true; sofa.add(leg);
+
+// Matching outdoor lounge armchair (0.76 x 0.76 m)
+function buildOutdoorChair() {
+  const g = new THREE.Group();
+  const w = 0.76, d = 0.76;
+  const cBase = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), matTeak); cBase.position.set(0, 0.22, 0); cBase.castShadow = cBase.receiveShadow = true;
+  const cBack = new THREE.Mesh(new THREE.BoxGeometry(w, 0.44, 0.08), matTeak); cBack.position.set(0, 0.46, -d/2 + 0.04); cBack.castShadow = true;
+  [-w/2 + 0.04, w/2 - 0.04].forEach(ax => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.34, d - 0.04), matTeak);
+    arm.position.set(ax, 0.39, 0); arm.castShadow = true; g.add(arm);
+  });
+  const cSeat = new THREE.Mesh(new THREE.BoxGeometry(w - 0.16, 0.13, d - 0.12), matLinen); cSeat.position.set(0, 0.345, 0.03); cSeat.castShadow = cSeat.receiveShadow = true;
+  const cBackC = new THREE.Mesh(new THREE.BoxGeometry(w - 0.18, 0.34, 0.13), matLinen); cBackC.position.set(0, 0.54, -d/2 + 0.14); cBackC.castShadow = true;
+  const p = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.26, 0.10), matPillow);
+  p.position.set(0, 0.53, -d/2 + 0.23); p.rotation.x = -0.18; p.castShadow = true;
+  for (const lx of [-w/2 + 0.06, w/2 - 0.06]) for (const lz of [-d/2 + 0.06, d/2 - 0.06]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.05), matTeak);
+    leg.position.set(lx, 0.08, lz); leg.castShadow = true; g.add(leg);
+  }
+  g.add(cBase, cBack, cSeat, cBackC, p);
+  return g;
 }
-sofa.add(sBase, sBack, sCush, sBackCush);
-sofa.position.set(4.85, 0.30, -1.65); sofa.rotation.y = -Math.PI / 2;
+
+const sofa = buildOutdoorSofa();
+sofa.position.set(4.55, 0.30, -1.48);
+sofa.rotation.y = Math.PI;
 zones.staging.add(sofa);
 
+const chair = buildOutdoorChair();
+chair.position.set(3.35, 0.30, -2.18);
+chair.rotation.y = Math.PI * 0.45;
+zones.staging.add(chair);
+
 const table = new THREE.Group();
-const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.045, 28), matCoping);
+const tTop = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.045, 28), matCoping);
 tTop.position.y = 0.34; tTop.castShadow = tTop.receiveShadow = true;
-const tPed = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.32, 20), matTeak);
+const tPed = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.32, 20), matTeak);
 tPed.position.y = 0.16; tPed.castShadow = true;
-table.add(tTop, tPed); table.position.set(3.85, 0.30, -1.65);
+table.add(tTop, tPed); table.position.set(4.48, 0.30, -2.25);
 zones.staging.add(table);
 
 const potGroup = new THREE.Group();
@@ -1529,7 +1571,118 @@ for (let i = 0; i < 12; i++) {
   c.castShadow = true; potGroup.add(c);
 }
 
-zones.staging.visible = false;
+// IKEA SEGLARÖ / IGGÖN Hanging Cantilever Parasol (330 x 240 cm, H = 260 cm, Anthracite Dark Grey)
+function buildSeglaroParasol() {
+  const g = new THREE.Group();
+  const matPole = new THREE.MeshStandardMaterial({ color: '#5c6066', roughness: 0.38, metalness: 0.72 });
+  const matBag  = new THREE.MeshStandardMaterial({ color: '#45484d', roughness: 0.85, metalness: 0.05 });
+  const matCanopy = new THREE.MeshStandardMaterial({
+    color: '#3e4146', roughness: 0.88, metalness: 0.02, side: THREE.DoubleSide
+  });
+
+  // 1) IGGÖN 4-piece petal sandbag base over cross base (~0.98 x 0.98 m)
+  const cross1 = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.03, 0.07), matPole); cross1.position.y = 0.015; cross1.rotation.y = Math.PI/4;
+  const cross2 = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.03, 0.07), matPole); cross2.position.y = 0.015; cross2.rotation.y = -Math.PI/4;
+  g.add(cross1, cross2);
+
+  for (let q = 0; q < 4; q++) {
+    const bag = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.13, 12, 1, false, 0, Math.PI * 0.44), matBag);
+    bag.position.y = 0.08;
+    bag.rotation.y = q * (Math.PI / 2) + 0.08;
+    bag.castShadow = bag.receiveShadow = true;
+    g.add(bag);
+  }
+  const hubCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.22, 16), matPole);
+  hubCollar.position.y = 0.14; g.add(hubCollar);
+
+  // 2) Vertical aluminum mast (2.52 m tall) + crank slider housing
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 2.52, 16), matPole);
+  mast.position.y = 1.26; mast.castShadow = true;
+  const slider = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.16, 0.12), matPole);
+  slider.position.set(0, 1.88, 0); slider.castShadow = true;
+  g.add(mast, slider);
+
+  // 3) Cantilever arm & upper diagonal support reaching out to canopy center (1.65 m reach along -X!)
+  // Local parasol points along -X (so rotating group aims canopy over the sofa & chair!)
+  const reach = 1.65;
+  const armEnd = new THREE.Vector3(-reach, 2.38, 0);
+  const armStart = new THREE.Vector3(0, 1.88, 0);
+  const armDir = armEnd.clone().sub(armStart);
+  const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, armDir.length(), 10), matPole);
+  armMesh.position.copy(armStart.clone().add(armEnd).multiplyScalar(0.5));
+  armMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), armDir.clone().normalize());
+  armMesh.castShadow = true;
+
+  const strutStart = new THREE.Vector3(0, 2.50, 0);
+  const strutEnd = new THREE.Vector3(-reach * 0.65, 2.20, 0);
+  const strutDir = strutEnd.clone().sub(strutStart);
+  const strutMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, strutDir.length(), 8), matPole);
+  strutMesh.position.copy(strutStart.clone().add(strutEnd).multiplyScalar(0.5));
+  strutMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), strutDir.clone().normalize());
+  strutMesh.castShadow = true;
+  g.add(armMesh, strutMesh);
+
+  // 4) Rectangular 3.30 x 2.40 m peaked hip canopy + top wind-vent cap + 8 ribs
+  const hw = 1.65, hd = 1.20; // 3.30 x 2.40 m!
+  const yEdge = 2.08, yPeak = 2.48;
+  const cx = -reach, cz = 0;
+
+  // Custom 4-panel hipped rectangular pyramid canopy geometry
+  const cPos = new Float32Array([
+    // South triangle
+    cx, yPeak, cz,   cx - hw, yEdge, cz + hd,   cx + hw, yEdge, cz + hd,
+    // East triangle
+    cx, yPeak, cz,   cx + hw, yEdge, cz + hd,   cx + hw, yEdge, cz - hd,
+    // North triangle
+    cx, yPeak, cz,   cx + hw, yEdge, cz - hd,   cx - hw, yEdge, cz - hd,
+    // West triangle
+    cx, yPeak, cz,   cx - hw, yEdge, cz - hd,   cx - hw, yEdge, cz + hd
+  ]);
+  const canopyGeo = new THREE.BufferGeometry();
+  canopyGeo.setAttribute('position', new THREE.BufferAttribute(cPos, 3));
+  canopyGeo.computeVertexNormals();
+  const canopy = new THREE.Mesh(canopyGeo, matCanopy);
+  canopy.castShadow = canopy.receiveShadow = true;
+  g.add(canopy);
+
+  // Top wind-vent cap (characteristic SEGLARÖ tiered peak!)
+  const ventGeo = new THREE.ConeGeometry(0.45, 0.14, 4);
+  ventGeo.rotateY(Math.PI / 4);
+  const vent = new THREE.Mesh(ventGeo, matCanopy);
+  vent.position.set(cx, yPeak + 0.03, cz);
+  vent.scale.set(1.25, 1.0, 0.92);
+  vent.castShadow = true;
+  g.add(vent);
+
+  // Interior rib struts from peak to corners & mid-edges
+  [
+    [cx - hw, yEdge, cz + hd], [cx + hw, yEdge, cz + hd],
+    [cx + hw, yEdge, cz - hd], [cx - hw, yEdge, cz - hd],
+    [cx, yEdge, cz + hd], [cx, yEdge, cz - hd],
+    [cx - hw, yEdge, cz], [cx + hw, yEdge, cz]
+  ].forEach(([rx, ry, rz]) => {
+    const pA = new THREE.Vector3(cx, yPeak - 0.02, cz);
+    const pB = new THREE.Vector3(rx, ry - 0.01, rz);
+    const rd = pB.clone().sub(pA);
+    const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, rd.length(), 6), matPole);
+    rib.position.copy(pA.clone().add(pB).multiplyScalar(0.5));
+    rib.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), rd.clone().normalize());
+    g.add(rib);
+  });
+
+  return g;
+}
+
+const parasol = buildSeglaroParasol();
+// Pole base on East side of Pattern 1 terrace before risers, canopy shading sofa & chair cleanly!
+parasol.position.set(6.02, 0.30, -2.20);
+parasol.rotation.y = 0.0;
+zones.umbrella.add(parasol);
+
+const initParams = new URLSearchParams(window.location.search);
+const initShow = initParams.get('preview') === '1';
+zones.staging.visible = initShow;
+zones.umbrella.visible = initShow;
 
 const sconceLights = [];
 [[2.02, 2.85, -0.15], [6.67, 2.40, -1.10], [0.15, 1.45, -7.2]].forEach(([x, y, z]) => {
@@ -1695,9 +1848,16 @@ document.querySelectorAll('[data-light]').forEach(btn => {
 });
 
 const btnFurn = document.getElementById('btn-furniture');
+if (initShow) btnFurn.classList.add('active');
 btnFurn.addEventListener('click', () => {
   zones.staging.visible = !zones.staging.visible;
   btnFurn.classList.toggle('active', zones.staging.visible);
+});
+const btnUmbrella = document.getElementById('btn-umbrella');
+if (initShow) btnUmbrella.classList.add('active');
+btnUmbrella.addEventListener('click', () => {
+  zones.umbrella.visible = !zones.umbrella.visible;
+  btnUmbrella.classList.toggle('active', zones.umbrella.visible);
 });
 const btnDims = document.getElementById('btn-dims');
 btnDims.addEventListener('click', () => {
