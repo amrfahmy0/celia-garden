@@ -199,8 +199,8 @@
 
   <div class="divider"></div>
   <div class="toggles-grid">
-    <button class="btn" id="btn-furniture">Lounge Furniture</button>
-    <button class="btn" id="btn-umbrella">Hanging Umbrella</button>
+    <button class="btn active" id="btn-furniture">Lounge Furniture</button>
+    <button class="btn active" id="btn-umbrella">Hanging Umbrella</button>
     <button class="btn" id="btn-sports">Sports Corner</button>
     <button class="btn" id="btn-dims">3D Dimensions</button>
     <button class="btn" id="btn-door">Open Iron Gate</button>
@@ -1811,8 +1811,8 @@ zones.sports.add(buildSportsCorner());
 
 const initParams = new URLSearchParams(window.location.search);
 const initShow = initParams.get('preview') === '1';
-zones.staging.visible = initShow;
-zones.umbrella.visible = initShow;
+zones.staging.visible = true;
+zones.umbrella.visible = true;
 zones.sports.visible = initShow;
 
 const sconceLights = [];
@@ -1979,13 +1979,11 @@ document.querySelectorAll('[data-light]').forEach(btn => {
 });
 
 const btnFurn = document.getElementById('btn-furniture');
-if (initShow) btnFurn.classList.add('active');
 btnFurn.addEventListener('click', () => {
   zones.staging.visible = !zones.staging.visible;
   btnFurn.classList.toggle('active', zones.staging.visible);
 });
 const btnUmbrella = document.getElementById('btn-umbrella');
-if (initShow) btnUmbrella.classList.add('active');
 btnUmbrella.addEventListener('click', () => {
   zones.umbrella.visible = !zones.umbrella.visible;
   btnUmbrella.classList.toggle('active', zones.umbrella.visible);
