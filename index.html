@@ -538,7 +538,7 @@ const matCoping = new THREE.MeshStandardMaterial({
 const matMarbleSkirt = new THREE.MeshStandardMaterial({
   map: triestaMap, color: '#efe6d8', roughness: 0.38, metalness: 0.02
 });
-const matGrout = new THREE.MeshStandardMaterial({ color: '#7a6d5e', roughness: 0.92, envMapIntensity: 0.2 });
+const matGrout = new THREE.MeshStandardMaterial({ color: '#6b5f52', roughness: 0.92, envMapIntensity: 0.2 });
 const matGrass = new THREE.MeshStandardMaterial({
   map: grassTex.map, bumpMap: grassTex.bumpMap, bumpScale: 0.036,
   roughness: 0.92, metalness: 0.0, envMapIntensity: 0.22
@@ -710,21 +710,48 @@ grassInst.instanceColor.needsUpdate = true;
 zones.grass.add(grassInst);
 
 // ---------------------------------------------------------------------------
-// 4. KEY 1: PATTERN 1 — EXACT TRIESTA BEIGE PHOTO (y = +0.30 m)
+// 4. KEY 1: PATTERN 1 — MULTI-SHADE TRIESTA BEIGE MARBLE (y = +0.30 m)
 // ---------------------------------------------------------------------------
+const TRIESTA_SHADES = [
+  { hex: '#ffffff', w: 20 }, // Bright natural Triesta cream
+  { hex: '#f8f3eb', w: 24 }, // Soft creamy sand beige
+  { hex: '#f1e9dd', w: 20 }, // Light neutral stone beige
+  { hex: '#eae0d0', w: 16 }, // Medium warm limestone beige
+  { hex: '#e2d6c3', w: 11 }, // Slightly deeper stone beige
+  { hex: '#f5e3cb', w: 9 },  // Subtle warm honey-beige accent
+];
+const TRIESTA_WEIGHT_SUM = TRIESTA_SHADES.reduce((acc, s) => acc + s.w, 0);
+
+function makeTriestaTileMat(rng, state, bumpScale = 0.005, roughBase = 0.36) {
+  let idx = 0;
+  for (let tries = 0; tries < 5; tries++) {
+    let r = rng() * TRIESTA_WEIGHT_SUM;
+    for (let i = 0; i < TRIESTA_SHADES.length; i++) {
+      r -= TRIESTA_SHADES[i].w;
+      if (r <= 0) { idx = i; break; }
+    }
+    if (idx !== state.last) break;
+  }
+  state.last = idx;
+  const col = new THREE.Color(TRIESTA_SHADES[idx].hex);
+  const micro = 0.985 + rng() * 0.03;
+  col.multiplyScalar(micro);
+  return new THREE.MeshStandardMaterial({
+    map: triestaMap, bumpMap: triestaBump, bumpScale,
+    color: col,
+    roughness: roughBase + rng() * 0.07, metalness: 0.02
+  });
+}
+
 const p1Footprint = [
   [0, 0], [4.03, 0], [4.03, -0.955], [6.5763, -0.955], [6.5763, -3.10], [0, -3.10]
 ];
 zones.p1.add(makeBeveledSlab(p1Footprint, 0.294, 0.294, 0, matGrout, 0, false));
 
 const p1Rng = makeRng(111);
+const p1ShadeState = { last: -1 };
 GARDEN_DATA.p1_tiles.forEach((pts, idx) => {
-  const s = 0.97 + p1Rng() * 0.06;
-  const mat = new THREE.MeshStandardMaterial({
-    map: triestaMap, bumpMap: triestaBump, bumpScale: 0.005,
-    color: new THREE.Color(s, s, s),
-    roughness: 0.36 + p1Rng() * 0.06, metalness: 0.02
-  });
+  const mat = makeTriestaTileMat(p1Rng, p1ShadeState, 0.005, 0.35);
   zones.p1.add(makeBeveledSlab(pts, 0.30, 0.025, 0.0022, mat, 0.0028, false, idx));
 });
 
@@ -733,10 +760,7 @@ const p1Borders = [
   [[6.2763, -0.955], [6.5763, -0.955], [6.5763, -3.10], [6.2763, -3.10]]
 ];
 p1Borders.forEach((pts, idx) => {
-  const mat = new THREE.MeshStandardMaterial({
-    map: triestaMap, bumpMap: triestaBump, bumpScale: 0.005,
-    color: '#ffffff', roughness: 0.38, metalness: 0.02
-  });
+  const mat = makeTriestaTileMat(p1Rng, p1ShadeState, 0.005, 0.36);
   zones.p1.add(makeBeveledSlab(pts, 0.30, 0.025, 0.0022, mat, 0.0028, false, idx + 40));
 });
 
@@ -745,11 +769,11 @@ p1Borders.forEach((pts, idx) => {
 // ---------------------------------------------------------------------------
 const matStairTread = new THREE.MeshStandardMaterial({
   map: triestaMap, bumpMap: triestaBump, bumpScale: 0.005,
-  color: '#ffffff', roughness: 0.38, metalness: 0.02
+  color: '#f7f0e4', roughness: 0.38, metalness: 0.02
 });
 const matStairRiser = new THREE.MeshStandardMaterial({
   map: triestaMap, bumpMap: triestaBump, bumpScale: 0.005,
-  color: '#f2ece2', roughness: 0.44, metalness: 0.02
+  color: '#e8dcc9', roughness: 0.44, metalness: 0.02
 });
 
 const riser1N = new THREE.Mesh(new THREE.BoxGeometry(6.5763, 0.15, 0.03), matStairRiser);
@@ -799,13 +823,9 @@ const p2BedPoly = [
 zones.p2.add(makeBeveledSlab(p2BedPoly, -0.003, 0.032, 0, matGrout, 0, false));
 
 const p2Rng = makeRng(222);
+const p2ShadeState = { last: -1 };
 GARDEN_DATA.p2_tiles.forEach((pts, idx) => {
-  const s = 0.96 + p2Rng() * 0.07;
-  const mat = new THREE.MeshStandardMaterial({
-    map: triestaMap, bumpMap: triestaBump, bumpScale: 0.006,
-    color: new THREE.Color(s, s, s),
-    roughness: 0.42 + p2Rng() * 0.07, metalness: 0.02
-  });
+  const mat = makeTriestaTileMat(p2Rng, p2ShadeState, 0.006, 0.41);
   zones.p2.add(makeBeveledSlab(pts, 0.003, 0.024, 0.0022, mat, 0.0028, false, idx));
 });
 
@@ -815,16 +835,12 @@ zones.p2.add(makeBeveledSlab(p2CurbN, 0.005, 0.028, 0.002, matCoping, 0.001, fal
 zones.p2.add(makeBeveledSlab(p2CurbE, 0.005, 0.028, 0.002, matCoping, 0.001, false, 71));
 
 // ---------------------------------------------------------------------------
-// 7. KEY 5: WALKWAYS — EXACT TRIESTA BEIGE PHOTO (7 Slabs 1.20 × 0.60 m)
+// 7. KEY 5: WALKWAYS — MULTI-SHADE TRIESTA BEIGE (7 Slabs 1.20 × 0.60 m)
 // ---------------------------------------------------------------------------
 const wwRng = makeRng(555);
+const wwShadeState = { last: -1 };
 GARDEN_DATA.walkways.forEach((pts, idx) => {
-  const s = 0.97 + wwRng() * 0.06;
-  const mat = new THREE.MeshStandardMaterial({
-    map: triestaMap, bumpMap: triestaBump, bumpScale: 0.006,
-    color: new THREE.Color(s, s, s),
-    roughness: 0.42, metalness: 0.02
-  });
+  const mat = makeTriestaTileMat(wwRng, wwShadeState, 0.006, 0.41);
   zones.walkway.add(makeBeveledSlab(pts, 0.022, 0.042, 0.004, mat, 0.001, false, idx));
 });
 
